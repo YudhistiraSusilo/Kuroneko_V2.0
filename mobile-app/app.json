@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Kuro Neko",
+    "slug": "kuro-neko-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "kuroneko",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "plugins": [
+      "expo-router",
+      "expo-secure-store"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "ios": {
+      "supportsTablet": false
+    },
+    "android": {
+      "edgeToEdgeEnabled": true
+    }
+  }
+}
