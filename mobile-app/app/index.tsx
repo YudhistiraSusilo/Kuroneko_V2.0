@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   safeArea: { flex: 1, backgroundColor: colors.ink },
   backgroundImage: { opacity: 0.2 },
-  scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(39,38,43,0.84)' },
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(39,38,43,0.84)' },
   scroll: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 22, paddingTop: 10, paddingBottom: 24 },
   languageRow: { alignItems: 'flex-end', marginBottom: 14 },
   card: { width: '100%', maxWidth: 440, alignSelf: 'center', paddingHorizontal: 22, paddingTop: 24, paddingBottom: 20, borderRadius: 5, borderTopRightRadius: 24, borderBottomLeftRadius: 24, borderWidth: 1, borderColor: 'rgba(39,38,43,0.15)', backgroundColor: colors.paper },
