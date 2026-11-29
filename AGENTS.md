@@ -165,38 +165,30 @@ their image mappings in `src/data/menuItems.js` (mirror the existing 18 entries)
 - **Testing** (Bunga): complete browser end-to-end verification for the integrated flows on the
   deployed site.
 
-### Next things to do — focus: Week 12 (mobile wireframes via Expo Go)
-Our next milestone is **Week 12**, centered on the **mobile** side. The mobile app is the
-**customer (client)** experience — the admin dashboard stays on the web. The repo has **no
-`mobile-app/` yet**, so Week 12 starts with wireframes + scaffolding an Expo app.
+### Mobile app progress — completed
+The customer-facing mobile app is implemented in `mobile-app/` using React Native and Expo. The
+administrator dashboard remains on the existing web application.
 
-**1. Produce the mobile wireframes → Design Doc Section 7.** Mock these screens (Figma / draw.io /
-PowerPoint / hand-drawn, photographed):
-1. **Login / Register** — username + password (matches the backend: usernames, JWT), register toggle
-2. **Menu / Browse** — search bar, category chips (Sushi, Sashimi, Ramen, Drinks, Side dishes),
-   dish cards (photo, name, price, +)
-3. **Dish detail** — photo, name, price, description, add-to-cart
-4. **Cart** — line items, qty +/−, subtotal, **pickup vs delivery toggle**, address picker (delivery)
-5. **Checkout** — order summary, address, payment method (simulated), place order
-6. **Payment** — the simulated 15-min window + auto-cancel countdown (port the web OrderCard behavior)
-7. **Order confirmation / tracking** — order code, live status, "continue payment"
-8. **Order history** — past orders + statuses
-9. **Profile / Addresses / Favorites** — edit profile, saved addresses, favorite dishes
-- Plus a **language switcher (EN/ID/JA)** — mirror the web app's trilingual UI on mobile.
+**1. Implemented customer screens.** The app includes all nine screens:
+1. **Login / Register**
+2. **Menu / Browse**
+3. **Dish Detail**
+4. **Cart**
+5. **Checkout**
+6. **Payment**
+7. **Order Confirmation / Tracking**
+8. **Order History**
+9. **Profile / Addresses / Favorites**
 
-**2. Update the other Week-12 guide items around these wireframes:**
-- **S2 Use Cases** — add the mobile (client) use cases above to the use-case list/diagram.
-- **S3 Architecture** — add the Mobile App (React Native/Expo) as a second front-end; both web and
-  mobile call the Fly API (`kuroneko-api.fly.dev`) → Turso.
-- **S8 Progress Log** — mark "mobile wireframes" as the current in-progress item.
+The app supports **English, Indonesian, and Japanese (EN/ID/JA)** and follows the official Kuro Neko
+branding and typography, including M PLUS Rounded 1c and Yuji Syuku.
 
-**3. Expo Go — how the mobile side gets demoed.**
-- Expo Go runs your Expo/React Native build **on a phone with no store install** (scan a QR code →
-  the app loads). It's the course's mobile demo vehicle — **Week 14**: "Mobile App → Expo Go, no URL
-  needed — show on your phone."
-- **Week 12 = wireframes only** (the app doesn't need to run yet). **Weeks 12–13** = scaffold an
-  Expo app (`mobile-app/`) and build these screens against the same Fly API. **Week 14** = connect it
-  and demo live on a phone via Expo Go.
+**2. Backend integration and verification.** The mobile app connects to the existing backend for
+the customer features supported by its API. TypeScript typecheck passed, and Expo Android, iOS, and
+Web exports were verified.
+
+**3. Expo Go and Git progress.** The app was tested through Expo Go on an Android device. The mobile
+app was committed and pushed to GitHub `main` in commit `fb28a8f`.
 
 **Also (other weeks / ongoing, not the Week-12 focus):** keep the Design Doc's other sections current
 (S4 data model, S5 API table from §3.2, S6 activity diagrams); add the root `README.md` (how to run +
