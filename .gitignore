@@ -21,3 +21,7 @@ dist/
 # OS / editor junk
 .DS_Store
 Thumbs.db
+
+# Local submission draft includes student IDs; submit it privately via the course platform.
+Group3_DesignDocument.docx
+.design_doc_work/

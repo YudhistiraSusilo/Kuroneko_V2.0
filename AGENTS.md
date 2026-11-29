@@ -4,10 +4,9 @@
 > **Read this top to bottom before touching the code.** It captures what we've done, the current
 > state of the site, and exactly what's left to do next.
 >
-> Last updated: 2026-11-29 — backend is **live on Fly.io** (`https://kuroneko-api.fly.dev`) and
-> health-checked; MongoDB layer removed (Turso is the primary DB); `backend/.env.example` sanitized
-> to placeholders; GitHub Actions variable `VITE_API_BASE_URL` set to the Fly URL. Remaining:
-> a GitHub Pages re-deploy + the course deliverables (see "Next things to do").
+> Last updated: 2026-11-30 — backend is live on Fly.io (`https://kuroneko-api.fly.dev`), Turso is
+> the primary DB, and the three prior missing menu images are now present. AI recommendations have
+> a local implementation; provider settings/deploy verification remain. See Sections 3.2 and 4.
 > Companion doc: `../project-submission-guide.md` (the course submission requirements).
 
 ---
@@ -101,17 +100,24 @@ cd <repo root> && Copy-Item .env.example .env && npm ci && npm run dev   # WSL/b
   | `PUT`  | `/api/orders/:id/cancel` | client |
   | `PUT`  | `/api/orders/:id/payment` | client |
   | `PUT`  | `/api/profile/:id` | auth |
+  | `POST` | `/api/ai/recommendations` | client; requires Fly `AI_API_KEY` + `AI_MODEL` |
   | `GET`  | `/` | public (health message) |
 
   CORS is enabled (`Access-Control-Allow-Origin: *`), so the GitHub Pages frontend is allowed to
   call the Fly API. **Database schema** (`users`, `menu_items`, `orders`): see `backend/server.js`.
 
 ### 3.3 Menu images
-- 18 of 21 dishes show real photos: `src/data/menuItems.js` imports them from `menu pictures/`
-  (committed). **3 dishes still show the "和" placeholder** (no photo file yet): Tuna Nigiri,
-  Yuzu Soda, Matcha Latte. Left intentionally for now.
+- All 21 dishes have real photos; Tuna Nigiri, Yuzu Soda, and Matcha Latte images are mapped in
+  `src/data/menuItems.js`.
 
-### 3.4 Deployment (GitHub Pages frontend + Fly.io backend)
+### 3.4 AI recommendation widget (implementation in progress)
+- Client-only draggable chat widget recommends up to five available dishes; customers can add them
+  straight to the cart. The backend validates provider results against the available menu.
+- The API key stays server-side. Configure Fly secrets `AI_API_KEY` and `AI_MODEL`; `AI_API_URL`
+  is optional for an OpenAI-compatible provider. Without these settings the route returns 503.
+- Remaining: set provider secrets, deploy backend, and verify the feature with a real provider key.
+
+### 3.5 Deployment (GitHub Pages frontend + Fly.io backend)
 - **Frontend:** `base: '/Kuroneko_V2.0/'` in `vite.config.js`; `dist/` untracked;
   `.github/workflows/deploy.yml` builds on push to `main` and publishes via `actions/deploy-pages`.
 - **Backend:** **live on Fly.io** at `https://kuroneko-api.fly.dev` (card-free free tier,
@@ -119,7 +125,7 @@ cd <repo root> && Copy-Item .env.example .env && npm ci && npm run dev   # WSL/b
 - Git hygiene: `.gitignore` (node_modules, .env, dist), `.gitattributes` (LF endings, binaries
   marked) — this killed the CRLF/LF diff churn.
 
-### 3.5 What was verified this session (evidence)
+### 3.6 What was verified this session (evidence)
 - `npm run build` → 0 errors. Backend boots, `GET /api/menu` returns 21 items, login issues a JWT.
 - Frontend login → dashboard renders as the demo client. Menu images load (`naturalWidth > 0`).
 - **Fly backend live health check (2026-11-29):** `GET /` → 200; `GET /api/menu` → 200 (21 items);
@@ -154,9 +160,15 @@ still points at the old/typo URL.
 - Re-deploy after backend / `fly.toml` changes: `fly deploy`. `render.yaml` is kept as an optional
   fallback (Render was abandoned — the card was declined; Fly is free).
 
-### P2 — The 3 missing dish images (anyone)
-Source real photos for **Tuna Nigiri, Yuzu Soda, Matcha Latte** into `menu pictures/`, then add
-their image mappings in `src/data/menuItems.js` (mirror the existing 18 entries) and rebuild.
+### P1 — AI provider configuration and verification
+Set `AI_API_KEY` and `AI_MODEL` as Fly secrets (optional `AI_API_URL` for a compatible provider),
+deploy the route, and test client recommendations and direct add-to-cart. Local syntax/build pass;
+the provider is not configured in `backend/.env`.
+
+### P1 — Final checklist evidence
+Add real Expo Go phone screenshots (Login, Browse, Dish Detail, Checkout/Order) to Section 7 of
+`Group3_DesignDocument.docx`; repeat the phone demo after the Expo SDK update. Verify latest Pages
+deployment and commit/push the pending project changes.
 
 ### P2 — Course deliverables (map to `../project-submission-guide.md`)
 - **Design Document (.docx/.pdf)** — 8 sections; the code/API/DB here is the source for
@@ -190,12 +202,9 @@ Web exports were verified.
 **3. Expo Go and Git progress.** The app was tested through Expo Go on an Android device. The mobile
 app was committed and pushed to GitHub `main` in commit `fb28a8f`.
 
-**Also (other weeks / ongoing, not the Week-12 focus):** keep the Design Doc's other sections current
-(S4 data model, S5 API table from §3.2, S6 activity diagrams); add the root `README.md` (how to run +
-links); keep committing incrementally; get the GitHub Pages + Fly deployment links live; source the 3
-missing dish images (Tuna Nigiri, Yuzu Soda, Matcha Latte). Design Doc = one file updated weekly as
-`TeamName_DesignDocument.docx/pdf`; first page lists team, members + IDs, GitHub link, deployment
-links (Pages + `kuroneko-api.fly.dev`), last-update date.
+**Remaining final work:** configure and deploy the AI provider; capture actual phone screenshots from
+Expo Go; confirm the newest Pages build and final browser/phone flows; commit/push the pending code.
+Keep the weekly Design Document updated with the team, IDs, GitHub link, deployment URLs, and evidence.
 
 ---
 
@@ -203,10 +212,10 @@ links (Pages + `kuroneko-api.fly.dev`), last-update date.
 
 | Member | Role | Suggested next task |
 |---|---|---|
-| **Reynard** | Backend / API / DB | Backend-on-Fly is done; next: support the Pages re-deploy + Design Doc S3/S4/S5 |
-| **Yuris** | Frontend↔backend integration | P0 complete; next: trigger the Pages re-deploy + verify the deployed site against the live API |
-| **Sherly** | UI/UX | The 3 missing dish images (P2); S7 UI screenshots for the Design Doc |
-| **Bunga** | Testing / docs / deploy | GitHub Pages re-deploy; update Design Doc + README; end-to-end verify the flows |
+| **Reynard** | Backend / API / DB | Configure AI provider secrets on Fly, deploy, and verify the AI route |
+| **Yuris** | Frontend↔backend integration | Verify recommendations and direct add-to-cart; confirm latest Pages build |
+| **Sherly** | UI/UX | Review the recommendation widget and capture UI screenshots |
+| **Bunga** | Testing / docs / deploy | Capture Expo Go screens; verify final web/mobile flows and update deliverables |
 
 ---
 

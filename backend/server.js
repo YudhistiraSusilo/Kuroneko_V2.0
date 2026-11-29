@@ -456,6 +456,13 @@ function requireAdmin(req, res, next) {
   next();
 }
 
+function requireClient(req, res, next) {
+  if (req.user.role !== "client") {
+    return res.status(403).json({ error: "Customer accounts only." });
+  }
+  next();
+}
+
 // ---------- Menu routes ----------
 
 function formatDish(row) {
@@ -474,6 +481,97 @@ function formatDish(row) {
 app.get("/api/menu", async (req, res) => {
   const rows = await prepare("SELECT * FROM menu_items").all();
   res.json(rows.map(formatDish));
+});
+
+const aiRequestTimes = new Map();
+app.post("/api/ai/recommendations", requireAuth, requireClient, async (req, res) => {
+  const prompt = typeof req.body?.message === "string" ? req.body.message.trim() : "";
+  if (!prompt || prompt.length > 500) {
+    return res.status(400).json({ error: "Tell us the kind of mood or meal you want (up to 500 characters)." });
+  }
+
+  const now = Date.now();
+  const recentRequests = (aiRequestTimes.get(req.user.id) || []).filter((time) => now - time < 60_000);
+  if (recentRequests.length >= 8) {
+    aiRequestTimes.set(req.user.id, recentRequests);
+    return res.status(429).json({ error: "Please wait a moment before asking for more suggestions." });
+  }
+  recentRequests.push(now);
+  aiRequestTimes.set(req.user.id, recentRequests);
+
+  const apiKey = process.env.AI_API_KEY;
+  const model = process.env.AI_MODEL;
+  if (!apiKey || !model) {
+    return res.status(503).json({ error: "AI recommendations are not configured yet." });
+  }
+
+  const dishes = await prepare(
+    "SELECT id, name, description, category, price FROM menu_items WHERE available = 1 ORDER BY id"
+  ).all();
+  if (!dishes.length) return res.json({ message: "No dishes are available right now.", recommendations: [] });
+
+  const apiBase = (process.env.AI_API_URL || "https://api.openai.com/v1").trim().replace(/\/+$/, "");
+  const systemPrompt = [
+    "You are Kuro Neko's menu recommendation assistant.",
+    "Interpret the customer's mood or desired meal flexibly, without matching exact words only or recommending unrelated dishes.",
+    "Recommend up to five dishes only from the supplied available menu. Never invent dishes, IDs, prices, ingredients, or dietary/allergy claims.",
+    "Return only JSON with this shape: {\"message\": string, \"recommendations\": [{\"id\": number, \"reason\": string}]}.",
+    "Keep the message and reasons friendly, brief, and in the customer's language when clear."
+  ].join(" ");
+
+  let providerResponse;
+  try {
+    providerResponse = await fetch(`${apiBase}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({
+        model,
+        temperature: 0.6,
+        max_tokens: 700,
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: JSON.stringify({ request: prompt, availableMenu: dishes }) }
+        ]
+      }),
+      signal: AbortSignal.timeout(20_000)
+    });
+  } catch {
+    return res.status(502).json({ error: "The recommendation service could not be reached. Please try again." });
+  }
+
+  if (!providerResponse.ok) {
+    console.error(`AI recommendation provider returned ${providerResponse.status}.`);
+    return res.status(502).json({ error: "The recommendation service is temporarily unavailable." });
+  }
+
+  try {
+    const providerBody = await providerResponse.json();
+    const content = providerBody.choices?.[0]?.message?.content;
+    const result = JSON.parse(typeof content === "string" ? content : "{}");
+    const availableById = new Map(dishes.map((dish) => [String(dish.id), dish]));
+    const seen = new Set();
+    const recommendations = (Array.isArray(result.recommendations) ? result.recommendations : [])
+      .filter((item) => {
+        const id = String(item?.id ?? "");
+        if (!availableById.has(id) || seen.has(id)) return false;
+        seen.add(id);
+        return true;
+      })
+      .slice(0, 5)
+      .map((item) => ({
+        ...formatDish(availableById.get(String(item.id))),
+        reason: typeof item.reason === "string" ? item.reason.trim().slice(0, 240) : ""
+      }));
+
+    return res.json({
+      message: typeof result.message === "string" ? result.message.trim().slice(0, 500) : "Here are a few dishes that may fit.",
+      recommendations
+    });
+  } catch {
+    console.error("AI recommendation response could not be parsed as valid JSON.");
+    return res.status(502).json({ error: "The recommendation service returned an invalid response. Please try again." });
+  }
 });
 
 // GET one menu item (public)

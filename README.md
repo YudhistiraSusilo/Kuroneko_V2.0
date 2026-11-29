@@ -66,20 +66,19 @@ These credentials are for the demo only. The current frontend authentication is 
 
 The project is configured for GitHub Pages at `/Kuroneko_V2.0/`. Set the Pages build and deployment source to **GitHub Actions**, and add the repository Actions variable `VITE_API_BASE_URL` with the public API URL. Pushes to `main` deploy through `.github/workflows/deploy.yml`.
 
-### Backend API (Render + Turso)
+### Backend API (Fly.io + Turso)
 
-The root `render.yaml` defines a free Node web service in Singapore. In Render, create a Blueprint from this repository and enter `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` when prompted; Render generates `JWT_SECRET`. The service uses Turso for persistent data, so its ephemeral local filesystem is not used for live storage. Free Render services spin down after 15 minutes idle and can take about a minute to wake.
-
-After Render finishes deploying, copy the service's public `onrender.com` URL into the GitHub repository variable `VITE_API_BASE_URL` (**Settings → Secrets and variables → Actions → Variables**). The Pages workflow injects it at build time. For local development, keep the root `.env` set to `VITE_API_BASE_URL=http://localhost:3000`.
+The Express API is deployed at [https://kuroneko-api.fly.dev](https://kuroneko-api.fly.dev). Turso stores persistent application data; `backend/kuroneko.db` is only the seed/import source used when Turso has no application tables. Fly secrets hold `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, and `JWT_SECRET`. For local development, copy `backend/.env.example` to `backend/.env`, fill those values, and set the root `.env` to `VITE_API_BASE_URL=http://localhost:3000`.
 
 **Live site**
 
-GitHub Pages hosts the frontend only. Deploy the API separately and set `VITE_API_BASE_URL` to its public URL for the frontend build. Set the API host's `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, and `JWT_SECRET` secrets; never place them in frontend build variables. The backend uses Turso for live reads and writes.
+GitHub Pages hosts the frontend only. The repository Actions variable `VITE_API_BASE_URL` should be `https://kuroneko-api.fly.dev`; the Pages workflow uses it when building the site. Never place database credentials or AI provider keys in frontend build variables.
 
 ## Planned work
 
-- Host the API and set `VITE_API_BASE_URL` for the deployed frontend
-- Document the final database model, API routes, and deployment architecture
+- Configure `AI_API_KEY` and `AI_MODEL` privately in Fly, deploy the AI recommendations route, and verify a live recommendation
+- Capture real mobile screenshots from Expo Go for the design document and repeat the phone demo after the Expo SDK update
+- Confirm the latest GitHub Pages deployment, final end-to-end flows, and clean Git history
 
 ## Repository notes
 

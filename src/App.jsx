@@ -12,6 +12,7 @@ import ProfilePage from './pages/ProfilePage.jsx';
 import OrderConfirmationPage from './pages/OrderConfirmationPage.jsx';
 import PaymentPage from './pages/PaymentPage.jsx';
 import Navbar from './components/Navbar.jsx';
+import AIRecommendationWidget from './components/AIRecommendationWidget.jsx';
 import ScrollMotion from './components/ScrollMotion.jsx';
 import { LanguageProvider } from './components/LanguageContext.jsx';
 import { getPaymentTimeRemaining } from './utils/orderHelpers.js';
@@ -394,6 +395,7 @@ export default function App() {
       } />
       <Route path="*" element={<Navigate to={user ? '/dashboard' : '/login'} replace />} />
     </Routes>
+    {user?.role === 'client' && <AIRecommendationWidget menu={menu} onAddToCart={addToCart} />}
     </LanguageProvider>
   );
 }
