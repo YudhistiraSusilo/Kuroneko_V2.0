@@ -16,6 +16,9 @@ import sabaSashimi from '../assets/images/saba sashimi_n.png';
 import salmonSashimi from '../assets/images/salmon sashimi_n.png';
 import tunaSashimi from '../assets/images/tuna sashimi_n.png';
 import unagiNigiri from '../assets/images/unagi nigiri.png';
+import tunaNigiri from '../assets/images/kuroneko_tuna_nigiri_1200x800.png';
+import yuzuSoda from '../assets/images/yuzu soda.png';
+import matchaLatte from '../assets/images/matcha latte.png';
 import type { ImageSourcePropType } from 'react-native';
 
 export type MenuCategory = 'Sushi' | 'Sashimi' | 'Ramen' | 'Drinks' | 'Side dishes';
@@ -33,7 +36,7 @@ export type MenuFilter = (typeof menuCategories)[number];
 
 export const menuItems: MenuItem[] = [
   { id: 'dish-1', name: 'Shoyu Ramen', description: 'Clear soy broth, springy noodles, and tender chashu.', price: 68000, category: 'Ramen', image: shoyuRamen },
-  { id: 'dish-2', name: 'Tuna Nigiri', description: 'Fresh tuna over hand-pressed seasoned rice.', price: 54000, category: 'Sushi' },
+  { id: 'dish-2', name: 'Tuna Nigiri', description: 'Fresh tuna over hand-pressed seasoned rice.', price: 54000, category: 'Sushi', image: tunaNigiri },
   { id: 'dish-3', name: 'Salmon Aburi Roll', description: 'Seared salmon roll finished with a savory glaze.', price: 58000, category: 'Sushi', image: salmonAburiRoll },
   { id: 'dish-4', name: 'Gyoza (5 pcs)', description: 'Pan-seared dumplings served with dipping sauce.', price: 32000, category: 'Side dishes', image: gyoza },
   { id: 'dish-5', name: 'California Roll', description: 'Crab, avocado, and cucumber with seasoned rice.', price: 52000, category: 'Sushi', image: californiaRoll },
@@ -45,8 +48,8 @@ export const menuItems: MenuItem[] = [
   { id: 'dish-11', name: 'Tonkotsu Ramen', description: 'Slow-simmered pork broth with noodles and chashu.', price: 78000, category: 'Ramen', image: tonkotsuRamen },
   { id: 'dish-12', name: 'Miso Ramen', description: 'Comforting miso broth topped with corn and scallions.', price: 70000, category: 'Ramen', image: misoRamen },
   { id: 'dish-13', name: 'Spicy Miso Ramen', description: 'Miso broth with chili oil, noodles, and minced pork.', price: 74000, category: 'Ramen', image: spicyMisoRamen },
-  { id: 'dish-14', name: 'Yuzu Soda', description: 'Sparkling citrus drink with fragrant Japanese yuzu.', price: 28000, category: 'Drinks' },
-  { id: 'dish-15', name: 'Matcha Latte', description: 'Smooth green tea with lightly sweetened milk.', price: 32000, category: 'Drinks' },
+  { id: 'dish-14', name: 'Yuzu Soda', description: 'Sparkling citrus drink with fragrant Japanese yuzu.', price: 28000, category: 'Drinks', image: yuzuSoda },
+  { id: 'dish-15', name: 'Matcha Latte', description: 'Smooth green tea with lightly sweetened milk.', price: 32000, category: 'Drinks', image: matchaLatte },
   { id: 'dish-16', name: 'Iced Genmaicha', description: 'Chilled toasted rice green tea, served unsweetened.', price: 24000, category: 'Drinks', image: genmaicha },
   { id: 'dish-17', name: 'Ramune', description: 'Classic Japanese marble soda, served ice cold.', price: 26000, category: 'Drinks', image: ramune },
   { id: 'dish-18', name: 'Chicken Karaage', description: 'Japanese-style fried chicken with lemon.', price: 42000, category: 'Side dishes', image: chickenKaraage },

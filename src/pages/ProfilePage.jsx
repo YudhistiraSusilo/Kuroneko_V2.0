@@ -26,7 +26,6 @@ export default function ProfilePage({ user, onSave, onLogout, orders, ordersErro
   const [pendingFavoriteRemoval, setPendingFavoriteRemoval] = useState(null);
   const pendingClick = useRef(null);
   const allowNextClick = useRef(false);
-  const [showPassword, setShowPassword] = useState(false);
   const [addresses, setAddresses] = useState(Array.isArray(user.addresses) ? user.addresses : []);
   const [defaultAddressId, setDefaultAddressId] = useState(() => {
     const savedAddresses = Array.isArray(user.addresses) ? user.addresses : [];
@@ -314,7 +313,7 @@ export default function ProfilePage({ user, onSave, onLogout, orders, ordersErro
           onChoosePicture={choosePicture} error={personalError} saving={savingPersonalInfo}
           onSave={savePersonalInfo} success={personalSuccess}
         />
-        <SecurityInformationSection t={t} user={user} showPassword={showPassword} onTogglePassword={() => setShowPassword((shown) => !shown)} />
+        <SecurityInformationSection t={t} user={user} />
 
         {isClient && <SavedAddressesSection
           t={t} addresses={addresses} visibleAddresses={visibleAddresses} addressFormOpen={addressFormOpen}
