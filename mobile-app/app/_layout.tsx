@@ -8,6 +8,8 @@ import {
   MPLUSRounded1c_700Bold,
 } from '@expo-google-fonts/m-plus-rounded-1c';
 import { YujiSyuku_400Regular } from '@expo-google-fonts/yuji-syuku';
+import { LanguageProvider } from '@/i18n/LanguageContext';
+import { AppProvider } from '@/state/AppContext';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -25,5 +27,5 @@ export default function RootLayout() {
 
   if (!loaded && !error) return null;
 
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return <LanguageProvider><AppProvider><Stack screenOptions={{ headerShown: false }} /></AppProvider></LanguageProvider>;
 }
