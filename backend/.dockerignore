@@ -1,0 +1,7 @@
+# Keep the image lean and secrets out of the build.
+node_modules
+.env
+.env.example
+Dockerfile
+.dockerignore
+fly.toml
