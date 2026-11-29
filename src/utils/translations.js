@@ -101,7 +101,7 @@ Object.assign(messages.id, {
   'Cozy and comforting': 'Hangat dan menenangkan', 'Light and refreshing': 'Ringan dan menyegarkan', 'A little treat': 'Camilan istimewa',
   'Thinking…': 'Sedang berpikir…', 'Describe the mood or meal you want': 'Jelaskan suasana atau hidangan yang Anda inginkan',
   'Try cozy, light, or comforting…': 'Coba suasana hangat, ringan, atau menenangkan…', Send: 'Kirim',
-  'Your message is sent for suggestions and is not saved.': 'Pesan Anda dikirim untuk membuat rekomendasi dan tidak disimpan.',
+  'Kuro Neko does not store this chat.': 'Kuro Neko tidak menyimpan percakapan ini.',
   'Added to cart': 'Ditambahkan ke keranjang', "Close Kuro's suggestions": 'Tutup saran Kuro',
   'Ask Kuro for dish suggestions': 'Minta saran hidangan dari Kuro', 'Drag to move. Click to ask Kuro.': 'Geser untuk memindahkan. Klik untuk bertanya kepada Kuro.',
   'Suggestions are unavailable right now. Please try again.': 'Saran belum tersedia. Silakan coba lagi.'
@@ -112,7 +112,7 @@ Object.assign(messages.ja, {
   'Cozy and comforting': 'ほっとする料理', 'Light and refreshing': '軽くてさっぱり', 'A little treat': 'ちょっとしたご褒美',
   'Thinking…': '考えています…', 'Describe the mood or meal you want': '気分や食べたい料理を入力してください',
   'Try cozy, light, or comforting…': 'ほっとする料理、軽めの料理など…', Send: '送信',
-  'Your message is sent for suggestions and is not saved.': 'メッセージはおすすめの生成に送信され、保存されません。',
+  'Kuro Neko does not store this chat.': 'クロネコはこのチャットを保存しません。',
   'Add to cart': 'カートに追加', 'Added to cart': 'カートに追加しました', "Close Kuro's suggestions": 'クロのおすすめを閉じる',
   'Ask Kuro for dish suggestions': 'クロに料理をおすすめしてもらう', 'Drag to move. Click to ask Kuro.': 'ドラッグで移動、クリックでクロに相談できます。',
   'Suggestions are unavailable right now. Please try again.': '現在おすすめを利用できません。もう一度お試しください。'

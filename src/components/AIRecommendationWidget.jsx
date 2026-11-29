@@ -107,7 +107,7 @@ export default function AIRecommendationWidget({ menu, onAddToCart }) {
           <input id="ai-chat-input" maxLength={500} value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={t('Try cozy, light, or comforting…')} />
           <button type="submit" disabled={!draft.trim() || sending} aria-label={t('Send')}>➤</button>
         </form>
-        <p className="ai-chat-privacy">{t('Your message is sent for suggestions and is not saved.')}</p>
+        <p className="ai-chat-privacy">{t('Kuro Neko does not store this chat.')}</p>
       </section>}
       <button
         type="button"
