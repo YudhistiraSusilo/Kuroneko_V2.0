@@ -766,17 +766,16 @@ app.put("/api/orders/:id/status", requireAuth, requireAdmin, async (req, res) =>
   res.json(formatOrder(await prepare("SELECT * FROM orders WHERE id = ?").get(row.id)));
 });
 
-// CANCEL an order (clients cancel their own pending orders)
+// CANCEL a pending unpaid order (clients cancel their own; admins can cancel any)
 app.put("/api/orders/:id/cancel", requireAuth, async (req, res) => {
-  if (req.user.role !== "client") {
-    return res.status(403).json({ error: "Only clients can cancel an order." });
+  if (!['client', 'administrator'].includes(req.user.role)) {
+    return res.status(403).json({ error: "You are not allowed to cancel orders." });
   }
-
   const row = await findOrder(req.params.id);
   if (!row) {
     return res.status(404).json({ error: "This order could not be found. Refresh the page and try again." });
   }
-  if (row.client_id !== req.user.id) {
+  if (req.user.role !== "administrator" && row.client_id !== req.user.id) {
     return res.status(403).json({ error: "You can only cancel orders placed by your account." });
   }
   if (row.status !== "Pending") {

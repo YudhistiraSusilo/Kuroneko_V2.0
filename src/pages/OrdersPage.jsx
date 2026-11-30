@@ -30,7 +30,7 @@ export default function OrdersPage({ user, orders, ordersLoading = false, orders
     fulfillment: fulfillmentFilter,
     fromDate,
     toDate,
-    hideUnpaid: isAdmin,
+    // Include pending unpaid orders so staff can cancel them before payment.
   }), [orders, statusFilter, fulfillmentFilter, fromDate, toDate, isAdmin, user.id]);
   const totalPages = Math.max(1, Math.ceil(filteredOrders.length / pageSize));
   const displayedPage = Math.min(currentPage, totalPages);

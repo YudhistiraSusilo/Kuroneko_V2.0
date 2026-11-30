@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ActionButton } from '@/components/ActionButton';
@@ -18,7 +18,8 @@ const fulfillments = ['All', 'Pickup', 'Delivery'];
 
 export default function OrdersScreen() {
   const { t } = useLanguage();
-  const { user, orders, ordersError, refreshOrders } = useApp();
+  const { user, orders, ordersError, refreshOrders, cancelOrder } = useApp();
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [status, setStatus] = useState('All');
   const [fulfillment, setFulfillment] = useState('All');
   const [fromDate, setFromDate] = useState('');
@@ -37,6 +38,15 @@ export default function OrdersScreen() {
   [orders, status, fulfillment, fromDate, toDate]);
   const hasFilters = status !== 'All' || fulfillment !== 'All' || Boolean(fromDate || toDate);
   const clearFilters = () => { setStatus('All'); setFulfillment('All'); setFromDate(''); setToDate(''); };
+  function confirmCancellation(orderId: string) {
+    Alert.alert(t('Cancel order?'), t('Only pending unpaid orders can be cancelled.'), [
+      { text: t('Keep order'), style: 'cancel' },
+      { text: t('Cancel order'), style: 'destructive', onPress: () => {
+        setCancellingId(orderId);
+        void cancelOrder(orderId).catch((error) => Alert.alert(t('Could not cancel this order.'), error instanceof Error ? error.message : undefined)).finally(() => setCancellingId(null));
+      } },
+    ]);
+  }
 
   return <SafeAreaView edges={['top', 'bottom']} style={styles.safe}>
     <MobileHeader />
@@ -60,13 +70,16 @@ export default function OrdersScreen() {
         </View>
         {orders.length === 0 ? <View style={styles.empty}><Text style={styles.emptyTitle}>{t('No orders yet')}</Text><Text style={styles.body}>{t('A little piece of Japan, prepared with care.')}</Text><ActionButton label={t('Browse menu')} onPress={() => router.replace('/menu')} /></View>
           : filteredOrders.length === 0 ? <View style={styles.empty}><Text style={styles.emptyTitle}>{t('No orders match these filters')}</Text><ActionButton label={t('Clear filters')} secondary onPress={clearFilters} /></View>
-            : filteredOrders.map((order) => <Pressable accessibilityRole="button" key={String(order.id)} onPress={() => router.push({ pathname: '/order/[id]', params: { id: String(order.id) } })} style={styles.card}>
+            : filteredOrders.map((order) => <View key={String(order.id)} style={styles.card}>
+              <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/order/[id]', params: { id: String(order.id) } })}>
               <View style={styles.top}><Text style={styles.code}>{order.orderCode}</Text><Text style={styles.status}>{t(order.status)}</Text></View>
               <Text style={styles.date}>{new Date(order.createdAt).toLocaleDateString()}</Text>
               <Text numberOfLines={1} style={styles.body}>{order.items.map((item) => `${item.name} × ${item.quantity}`).join(' · ')}</Text>
               <View style={styles.bottom}><Text style={styles.amount}>{formatIDR(order.total)}</Text><Text style={styles.payment}>{t(order.paymentStatus)}</Text></View>
               <View style={styles.link}><Text style={styles.linkText}>{t('View order')}</Text><KuroIcon name="chevronRight" color={colors.red} size={15} /></View>
-            </Pressable>)}
+              </Pressable>
+              {order.status === 'Pending' && order.paymentStatus !== 'Paid' && <ActionButton label={t('Cancel order')} secondary loading={cancellingId === String(order.id)} onPress={() => confirmCancellation(String(order.id))} />}
+            </View>)}
       </>}
     </KeyboardAwareScrollView><CustomerTabs active="/orders" />
   </SafeAreaView>;
