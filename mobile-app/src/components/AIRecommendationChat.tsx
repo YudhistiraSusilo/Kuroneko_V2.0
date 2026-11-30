@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'expo-router';
 import {
   ActivityIndicator, Animated, Image, KeyboardAvoidingView, PanResponder, Platform,
   Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions,
@@ -30,6 +31,7 @@ function BouncyMessage({ children, mine }: { children: React.ReactNode; mine: bo
 export function AIRecommendationChat() {
   const { ready, user, menu, addToCart } = useApp();
   const { t } = useLanguage();
+  const pathname = usePathname();
   const { width, height } = useWindowDimensions();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState('');
@@ -40,6 +42,7 @@ export function AIRecommendationChat() {
   const dragStart = useRef(position);
   const positionRef = useRef(position);
   const didDrag = useRef(false);
+  const requestId = useRef(0);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const panelWidth = Math.min(370, width - 24);
   const panelHeight = Math.min(480, height - 172);
@@ -57,10 +60,11 @@ export function AIRecommendationChat() {
     }));
   }, [width, height]);
 
-  const canUseChat = ready && user?.role === 'client';
+  const canUseChat = ready && user?.role === 'client' && pathname !== '/';
 
   useEffect(() => {
     if (canUseChat) return;
+    requestId.current += 1;
     setOpen(false);
     setDraft('');
     setMessages([]);
@@ -87,21 +91,26 @@ export function AIRecommendationChat() {
   async function send(value = draft) {
     const message = value.trim();
     if (!canUseChat || !message || sending) return;
+    const activeRequest = ++requestId.current;
     setMessages((current) => [...current, { id: `${Date.now()}-user`, role: 'user', text: message }]);
     setDraft('');
     setSending(true);
     try {
       const result = await api.post<RecommendationResponse>('/api/ai/recommendations', { message });
+      if (activeRequest !== requestId.current) return;
       setMessages((current) => [...current, {
         id: `${Date.now()}-assistant`, role: 'assistant', text: result.message,
         recommendations: result.recommendations || [],
       }]);
     } catch (error) {
+      if (activeRequest !== requestId.current) return;
       setMessages((current) => [...current, {
         id: `${Date.now()}-error`, role: 'assistant',
         text: error instanceof Error ? error.message : t('Suggestions are unavailable. Try again.'),
       }]);
-    } finally { setSending(false); }
+    } finally {
+      if (activeRequest === requestId.current) setSending(false);
+    }
   }
 
   if (!canUseChat) return null;
@@ -109,7 +118,7 @@ export function AIRecommendationChat() {
   return <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
     {open && <KeyboardAvoidingView
       pointerEvents="auto"
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={[styles.panel, { left: panelLeft, top: panelTop, width: panelWidth, height: panelHeight }]}
     >
       <View style={styles.header}>

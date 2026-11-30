@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ActionButton } from '@/components/ActionButton';
 import { CustomerTabs } from '@/components/CustomerTabs';
+import { KeyboardAwareScrollView } from '@/components/KeyboardAwareScrollView';
 import { MobileHeader } from '@/components/MobileHeader';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useApp } from '@/state/AppContext';
@@ -47,7 +48,7 @@ export default function CheckoutScreen() {
 
   return <SafeAreaView edges={['top', 'bottom']} style={styles.safe}>
     <MobileHeader back />
-    <ScrollView contentContainerStyle={styles.scroll}>
+    <KeyboardAwareScrollView contentContainerStyle={styles.scroll}>
       <Text style={styles.kicker}>{t('Order summary')}</Text><Text style={styles.title}>{t('Checkout')}</Text>
       <View style={styles.panel}>
         {items.map(({ dish, quantity }) => <View key={dish.id} style={styles.itemRow}><View style={styles.itemInfo}><Text style={styles.dishName}>{dish.name}</Text><Text style={styles.quantity}>× {quantity}</Text></View><Text style={styles.amount}>{formatIDR(dish.price * quantity)}</Text></View>)}
@@ -73,7 +74,7 @@ export default function CheckoutScreen() {
       </View>
       {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
       <ActionButton label={t('Place order')} loading={loading} disabled={!items.length} onPress={() => void submitOrder()} />
-    </ScrollView>
+    </KeyboardAwareScrollView>
     <CustomerTabs active="/cart" />
   </SafeAreaView>;
 }

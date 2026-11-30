@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ActionButton } from '@/components/ActionButton';
 import { CustomerTabs } from '@/components/CustomerTabs';
 import { KuroIcon } from '@/components/KuroIcon';
+import { KeyboardAwareScrollView } from '@/components/KeyboardAwareScrollView';
 import { MobileHeader } from '@/components/MobileHeader';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useApp } from '@/state/AppContext';
@@ -35,7 +36,7 @@ export default function CartScreen() {
 
   return <SafeAreaView edges={['top', 'bottom']} style={styles.safe}>
     <MobileHeader back />
-    <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+    <KeyboardAwareScrollView contentContainerStyle={styles.scroll}>
       <Text style={styles.kicker}>{t('Your bag')}</Text><Text style={styles.title}>{t('Cart')}</Text>
       {rows.length === 0 ? <View style={styles.empty}><Text style={styles.emptyMark} lang="ja">和</Text><Text style={styles.emptyTitle}>{t('Cart is empty')}</Text><ActionButton label={t('Browse menu')} onPress={() => router.replace('/menu')} /></View> : <>
         {rows.map(({ entry, dish }) => <View key={entry.menuItemId} style={styles.item}>
@@ -74,7 +75,7 @@ export default function CartScreen() {
         {!user && <Text style={styles.signInNote}>{t('Please sign in to continue')}</Text>}
         <ActionButton label={t('Continue to checkout')} disabled={!rows.length || (fulfillment === 'Delivery' && !deliveryAddress)} onPress={continueCheckout} />
       </>}
-    </ScrollView>
+    </KeyboardAwareScrollView>
     <CustomerTabs active="/cart" />
   </SafeAreaView>;
 }

@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { ActionButton } from '@/components/ActionButton';
 import { CustomerTabs } from '@/components/CustomerTabs';
 import { KuroIcon } from '@/components/KuroIcon';
+import { KeyboardAwareScrollView } from '@/components/KeyboardAwareScrollView';
 import { MobileHeader } from '@/components/MobileHeader';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useApp } from '@/state/AppContext';
@@ -39,7 +40,7 @@ export default function OrdersScreen() {
 
   return <SafeAreaView edges={['top', 'bottom']} style={styles.safe}>
     <MobileHeader />
-    <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+    <KeyboardAwareScrollView contentContainerStyle={styles.scroll}>
       <Text style={styles.kicker}>{t('Account')}</Text><Text style={styles.title}>{t('Order history')}</Text>
       {!user ? <View style={styles.empty}><Text style={styles.body}>{t('Please sign in to continue')}</Text><ActionButton label={t('Sign in')} onPress={() => router.push('/')} /></View> : ordersError ? <View style={styles.empty}><Text style={styles.body}>{ordersError}</Text><ActionButton label={t('Refresh status')} onPress={() => void refreshOrders()} /></View> : <>
         <View style={styles.filters}>
@@ -67,7 +68,7 @@ export default function OrdersScreen() {
               <View style={styles.link}><Text style={styles.linkText}>{t('View order')}</Text><KuroIcon name="chevronRight" color={colors.red} size={15} /></View>
             </Pressable>)}
       </>}
-    </ScrollView><CustomerTabs active="/orders" />
+    </KeyboardAwareScrollView><CustomerTabs active="/orders" />
   </SafeAreaView>;
 }
 

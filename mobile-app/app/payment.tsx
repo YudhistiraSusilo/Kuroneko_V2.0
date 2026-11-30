@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ActionButton } from '@/components/ActionButton';
 import { CustomerTabs } from '@/components/CustomerTabs';
+import { KeyboardAwareScrollView } from '@/components/KeyboardAwareScrollView';
 import { MobileHeader } from '@/components/MobileHeader';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { ApiError } from '@/services/api';
@@ -88,8 +89,7 @@ export default function PaymentScreen() {
 
   return <SafeAreaView edges={['top', 'bottom']} style={styles.safe}>
     <MobileHeader back />
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+      <KeyboardAwareScrollView contentContainerStyle={styles.scroll}>
         <Text style={styles.kicker}>{t('Checkout')}</Text><Text style={styles.title}>{t('Payment')}</Text>
         {initialLoading ? <Text style={styles.body}>{t('Loading')}</Text> : !order ? <View style={styles.panel}><Text style={styles.body}>{error || t('Order could not be loaded')}</Text><ActionButton label={t('Refresh status')} onPress={() => void refreshOrder()} loading={refreshing} /></View> : <>
           <View style={styles.panel}>
@@ -124,8 +124,7 @@ export default function PaymentScreen() {
             {remaining > 0 && <ActionButton label={t('Complete demo payment')} loading={loading} onPress={() => void completePayment()} />}
           </> : <View style={styles.panel}><Text style={styles.status}>{t(order.status)}</Text><Text style={styles.body}>{t(order.paymentStatus)}</Text><ActionButton label={t('View order')} onPress={() => router.replace({ pathname: '/order/[id]', params: { id: String(order.id) } })} /></View>}
         </>}
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </KeyboardAwareScrollView>
     <CustomerTabs active="/cart" />
   </SafeAreaView>;
 }

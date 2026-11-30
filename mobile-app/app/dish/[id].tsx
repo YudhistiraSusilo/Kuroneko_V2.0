@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ActionButton } from '@/components/ActionButton';
 import { CustomerTabs } from '@/components/CustomerTabs';
+import { FavoriteHeartButton } from '@/components/FavoriteHeartButton';
 import { KuroIcon } from '@/components/KuroIcon';
 import { MobileHeader } from '@/components/MobileHeader';
 import { useLanguage } from '@/i18n/LanguageContext';
@@ -28,7 +29,7 @@ export default function DishDetailsScreen() {
     <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
       <View style={styles.imageFrame}>
         {dish.image ? <Image source={dish.image} resizeMode="cover" style={styles.image} accessibilityLabel={dish.name} /> : <View style={styles.placeholder}><Text style={styles.placeholderText} lang="ja">和</Text></View>}
-        <Pressable onPress={() => void toggleFavorite(dish.id)} accessibilityRole="button" accessibilityLabel={t(favorite ? 'Remove {dish} from favorites' : 'Add {dish} to favorites', { dish: dish.name })} style={styles.heart}><KuroIcon name="heart" color={favorite ? colors.red : colors.ink} size={24} filled={favorite} /></Pressable>
+        <FavoriteHeartButton favorite={favorite} onToggleFavorite={() => toggleFavorite(dish.id).catch((error) => { setNotice(error.message || t('Something went wrong. Please try again.')); throw error; })} label={t(favorite ? 'Remove {dish} from favorites' : 'Add {dish} to favorites', { dish: dish.name })} iconSize={24} style={styles.heart} />
       </View>
       <Text style={styles.category}>{t(dish.category)} · {t('Japanese kitchen')}</Text>
       <Text style={styles.title}>{dish.name}</Text>

@@ -2,10 +2,7 @@ import { useState } from 'react';
 import {
   ActivityIndicator,
   ImageBackground,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -15,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { Brand } from '@/components/Brand';
 import { KuroIcon } from '@/components/KuroIcon';
+import { KeyboardAwareScrollView } from '@/components/KeyboardAwareScrollView';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { signIn, register } from '@/services/auth';
@@ -78,8 +76,7 @@ export default function LoginScreen() {
       <ImageBackground source={backgroundImage} resizeMode="cover" style={StyleSheet.absoluteFill} imageStyle={styles.backgroundImage}>
         <View style={styles.scrim} />
       </ImageBackground>
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+      <KeyboardAwareScrollView contentContainerStyle={styles.scroll}>
           <View style={styles.languageRow}><LanguageSwitcher inverse /></View>
           <View style={styles.card}>
             <Brand />
@@ -123,8 +120,7 @@ export default function LoginScreen() {
             </Pressable>
           </View>
           <Text style={styles.footer}>{t('Made with care in the Kuro Neko kitchen')}</Text>
-        </ScrollView>
-      </KeyboardAvoidingView>
+      </KeyboardAwareScrollView>
     </SafeAreaView>
   );
 }
