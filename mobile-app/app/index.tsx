@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   ImageBackground,
@@ -24,7 +24,7 @@ const backgroundImage = require('../src/assets/images/hero_background.png');
 
 export default function LoginScreen() {
   const { t } = useLanguage();
-  const { setSession } = useApp();
+  const { ready, user, setSession } = useApp();
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [displayName, setDisplayName] = useState('');
   const [username, setUsername] = useState('');
@@ -33,6 +33,10 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const isSignUp = mode === 'signup';
+
+  useEffect(() => {
+    if (ready && user) router.replace('/menu');
+  }, [ready, user]);
 
   function setAuthMode(next: 'signin' | 'signup') {
     setMode(next);

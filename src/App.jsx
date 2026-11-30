@@ -24,7 +24,8 @@ const withMenuPicture = (dish) => ({
 });
 const normalizeOrder = (order) => ({ ...order, id: String(order.id) });
 
-function ProtectedLayout({ user, cart, onLogout, storageWarning, notification, children }) {
+function ProtectedLayout({ authReady, user, cart, onLogout, storageWarning, notification, children }) {
+  if (!authReady) return null;
   if (!user) return <Navigate to="/login" replace />;
   return <>
     <Navbar user={user} cart={cart} onLogout={onLogout} />
@@ -37,6 +38,7 @@ function ProtectedLayout({ user, cart, onLogout, storageWarning, notification, c
 
 export default function App() {
   const [user, setUser] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
   const [orders, setOrders] = useState([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [ordersError, setOrdersError] = useState('');
@@ -49,6 +51,28 @@ export default function App() {
   const [notification, setNotification] = useState('');
   const location = useLocation();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    try {
+      const token = window.sessionStorage.getItem('kuro-neko-token');
+      const savedUser = window.sessionStorage.getItem('kuro-neko-user');
+      if (token && savedUser) {
+        const parsedUser = JSON.parse(savedUser);
+        if (parsedUser && parsedUser.id && parsedUser.role) {
+          setAuthToken(token);
+          setUser(parsedUser);
+        } else {
+          window.sessionStorage.removeItem('kuro-neko-token');
+          window.sessionStorage.removeItem('kuro-neko-user');
+        }
+      }
+    } catch {
+      window.sessionStorage.removeItem('kuro-neko-token');
+      window.sessionStorage.removeItem('kuro-neko-user');
+    } finally {
+      setAuthReady(true);
+    }
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -136,6 +160,7 @@ export default function App() {
   async function handleProfileUpdate(changes) {
     const updatedUser = await api.put(`/api/profile/${encodeURIComponent(user.id)}`, changes);
     setUser(updatedUser);
+    try { window.sessionStorage.setItem('kuro-neko-user', JSON.stringify(updatedUser)); } catch { /* Profile update still succeeds in memory. */ }
     return updatedUser;
   }
 
@@ -213,6 +238,12 @@ export default function App() {
 
   function handleLogin({ token, user: authenticatedUser }) {
     setAuthToken(token);
+    try {
+      window.sessionStorage.setItem('kuro-neko-token', token);
+      window.sessionStorage.setItem('kuro-neko-user', JSON.stringify(authenticatedUser));
+    } catch {
+      setStorageWarning('Your sign-in could not be saved for this browser tab.');
+    }
     setOrdersLoading(true);
     setOrdersError('');
     if (authenticatedUser.role === 'client') {
@@ -225,6 +256,10 @@ export default function App() {
   }
   function handleLogout() {
     clearAuthToken();
+    try {
+      window.sessionStorage.removeItem('kuro-neko-token');
+      window.sessionStorage.removeItem('kuro-neko-user');
+    } catch { /* The in-memory session is still cleared. */ }
     setUser(null);
     setNotification('');
     navigate('/login');
@@ -312,12 +347,12 @@ export default function App() {
     <Routes>
       <Route
         path="/login"
-        element={user
+        element={!authReady ? null : user
           ? <Navigate to="/dashboard" replace />
           : <LoginPage onLogin={handleLogin} />}
       />
       <Route path="/dashboard" element={
-        <ProtectedLayout user={user} cart={cart} onLogout={handleLogout} storageWarning={storageWarning} notification={notification}>
+        <ProtectedLayout authReady={authReady} user={user} cart={cart} onLogout={handleLogout} storageWarning={storageWarning} notification={notification}>
           <DashboardPage
             user={user}
             orders={orders}
@@ -331,12 +366,12 @@ export default function App() {
         </ProtectedLayout>
       } />
       <Route path="/orders" element={
-        <ProtectedLayout user={user} cart={cart} onLogout={handleLogout} storageWarning={storageWarning} notification={notification}>
+        <ProtectedLayout authReady={authReady} user={user} cart={cart} onLogout={handleLogout} storageWarning={storageWarning} notification={notification}>
         <OrdersPage user={user} orders={orders} ordersLoading={ordersLoading} ordersError={ordersError} onUpdateOrderStatus={updateOrderStatus} onCancelOrder={cancelOrder} />
         </ProtectedLayout>
       } />
       <Route path="/menu" element={
-        <ProtectedLayout user={user} cart={cart} onLogout={handleLogout} storageWarning={storageWarning} notification={notification}>
+        <ProtectedLayout authReady={authReady} user={user} cart={cart} onLogout={handleLogout} storageWarning={storageWarning} notification={notification}>
           <MenuPage
             user={user}
             menu={menu}
@@ -350,7 +385,7 @@ export default function App() {
         </ProtectedLayout>
       } />
       <Route path="/cart" element={
-        <ProtectedLayout user={user} cart={cart} onLogout={handleLogout} storageWarning={storageWarning} notification={notification}>
+        <ProtectedLayout authReady={authReady} user={user} cart={cart} onLogout={handleLogout} storageWarning={storageWarning} notification={notification}>
           <CartPage
             user={user}
             menu={menu}
@@ -363,7 +398,7 @@ export default function App() {
         </ProtectedLayout>
       } />
       <Route path="/profile" element={
-        <ProtectedLayout user={user} cart={cart} onLogout={handleLogout} storageWarning={storageWarning} notification={notification}>
+        <ProtectedLayout authReady={authReady} user={user} cart={cart} onLogout={handleLogout} storageWarning={storageWarning} notification={notification}>
           <ProfilePage
             user={user}
             onSave={handleProfileUpdate}
@@ -378,12 +413,12 @@ export default function App() {
         </ProtectedLayout>
       } />
       <Route path="/order-confirmation" element={
-        <ProtectedLayout user={user} cart={cart} onLogout={handleLogout} storageWarning={storageWarning} notification={notification}>
+        <ProtectedLayout authReady={authReady} user={user} cart={cart} onLogout={handleLogout} storageWarning={storageWarning} notification={notification}>
           <OrderConfirmationPage user={user} orders={orders} ordersLoading={ordersLoading} ordersError={ordersError} />
         </ProtectedLayout>
       } />
       <Route path="/payment" element={
-        <ProtectedLayout user={user} cart={cart} onLogout={handleLogout} storageWarning={storageWarning} notification={notification}>
+        <ProtectedLayout authReady={authReady} user={user} cart={cart} onLogout={handleLogout} storageWarning={storageWarning} notification={notification}>
           <PaymentPage
             user={user}
             orders={orders}
@@ -393,7 +428,7 @@ export default function App() {
           />
         </ProtectedLayout>
       } />
-      <Route path="*" element={<Navigate to={user ? '/dashboard' : '/login'} replace />} />
+      <Route path="*" element={!authReady ? null : <Navigate to={user ? '/dashboard' : '/login'} replace />} />
     </Routes>
     {user?.role === 'client' && <AIRecommendationWidget menu={menu} onAddToCart={addToCart} />}
     </LanguageProvider>
