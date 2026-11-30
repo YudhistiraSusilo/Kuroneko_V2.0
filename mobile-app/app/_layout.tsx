@@ -11,7 +11,6 @@ import { YujiSyuku_400Regular } from '@expo-google-fonts/yuji-syuku';
 import { LanguageProvider } from '@/i18n/LanguageContext';
 import { AppProvider } from '@/state/AppContext';
 import { AIRecommendationChat } from '@/components/AIRecommendationChat';
-import { FavoriteHeartFeedbackLayer } from '@/components/FavoriteHeartButton';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -29,5 +28,5 @@ export default function RootLayout() {
 
   if (!loaded && !error) return null;
 
-  return <LanguageProvider><AppProvider><FavoriteHeartFeedbackLayer><><Stack screenOptions={{ headerShown: false }} /><AIRecommendationChat /></></FavoriteHeartFeedbackLayer></AppProvider></LanguageProvider>;
+  return <LanguageProvider><AppProvider><><Stack screenOptions={{ headerShown: false }} /><AIRecommendationChat /></></AppProvider></LanguageProvider>;
 }
