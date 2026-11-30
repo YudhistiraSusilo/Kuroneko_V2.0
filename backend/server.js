@@ -766,7 +766,7 @@ app.put("/api/orders/:id/status", requireAuth, requireAdmin, async (req, res) =>
   res.json(formatOrder(await prepare("SELECT * FROM orders WHERE id = ?").get(row.id)));
 });
 
-// CANCEL a pending unpaid order (clients cancel their own; admins can cancel any)
+// CANCEL a pending order (clients cancel their own; admins can cancel any)
 app.put("/api/orders/:id/cancel", requireAuth, async (req, res) => {
   if (!['client', 'administrator'].includes(req.user.role)) {
     return res.status(403).json({ error: "You are not allowed to cancel orders." });
@@ -781,10 +781,6 @@ app.put("/api/orders/:id/cancel", requireAuth, async (req, res) => {
   if (row.status !== "Pending") {
     return res.status(400).json({ error: "Only pending orders can be cancelled." });
   }
-  if (row.payment_status === "Paid") {
-    return res.status(400).json({ error: "Paid orders cannot be cancelled here. Please contact the restaurant about a refund." });
-  }
-
   await prepare("UPDATE orders SET status = 'Cancelled', status_history = ? WHERE id = ?").run(
     appendHistory(row.status_history, {
       status: "Cancelled",

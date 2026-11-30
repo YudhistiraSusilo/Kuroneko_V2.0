@@ -56,7 +56,7 @@ export default function OrderCard({ order, isAdmin = false, onUpdateOrderStatus,
   return <article className={`order-card${clickableForPayment ? ' order-card-clickable' : ''}`} onClick={handleCardClick}>
     {cancelOpen && <ConfirmationModal
       title="Cancel this order?"
-      message={`Order ${order.id} will be cancelled. Only pending, unpaid orders can be cancelled.`}
+      message={`Order ${order.id} will be cancelled. Only pending orders can be cancelled.`}
       confirmLabel="Cancel order"
       onConfirm={confirmCancellation}
       onCancel={() => setCancelOpen(false)}
@@ -126,12 +126,12 @@ export default function OrderCard({ order, isAdmin = false, onUpdateOrderStatus,
       {actionError && <p className="message message-error order-action-message" role="alert">{actionError}</p>}
     </div>
     {((!isAdmin && order.paymentStatus === 'Unpaid' && order.status !== 'Cancelled' && onResumePayment)
-      || (order.status === 'Pending' && order.paymentStatus !== 'Paid' && onCancelOrder)) && (
+      || (order.status === 'Pending' && onCancelOrder)) && (
       <div className="order-card-actions">
         {!isAdmin && order.paymentStatus === 'Unpaid' && order.status !== 'Cancelled' && onResumePayment && (
           <Link className="button button-primary resume-payment" to={`/payment?orderId=${encodeURIComponent(order.id)}`}>Continue payment</Link>
         )}
-        {order.status === 'Pending' && order.paymentStatus !== 'Paid' && onCancelOrder && (
+        {order.status === 'Pending' && onCancelOrder && (
           <button
             className="button button-secondary order-cancel-button"
             type="button"

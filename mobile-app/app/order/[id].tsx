@@ -30,9 +30,9 @@ export default function OrderScreen() {
   }, [id, getOrder, t]);
   useEffect(() => { void refresh(); }, [refresh]);
   const remaining = order ? remainingPaymentMs(order.createdAt, now) : 0;
-  const canCancel = order?.status === 'Pending' && order.paymentStatus !== 'Paid';
+  const canCancel = order?.status === 'Pending';
   function confirmCancellation() {
-    Alert.alert(t('Cancel order?'), t('Only pending unpaid orders can be cancelled.'), [
+    Alert.alert(t('Cancel order?'), t('Only pending orders can be cancelled.'), [
       { text: t('Keep order'), style: 'cancel' },
       { text: t('Cancel order'), style: 'destructive', onPress: () => { void performCancellation(); } },
     ]);

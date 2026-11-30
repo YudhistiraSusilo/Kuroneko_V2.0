@@ -39,7 +39,7 @@ export default function OrdersScreen() {
   const hasFilters = status !== 'All' || fulfillment !== 'All' || Boolean(fromDate || toDate);
   const clearFilters = () => { setStatus('All'); setFulfillment('All'); setFromDate(''); setToDate(''); };
   function confirmCancellation(orderId: string) {
-    Alert.alert(t('Cancel order?'), t('Only pending unpaid orders can be cancelled.'), [
+    Alert.alert(t('Cancel order?'), t('Only pending orders can be cancelled.'), [
       { text: t('Keep order'), style: 'cancel' },
       { text: t('Cancel order'), style: 'destructive', onPress: () => {
         setCancellingId(orderId);
@@ -78,7 +78,7 @@ export default function OrdersScreen() {
               <View style={styles.bottom}><Text style={styles.amount}>{formatIDR(order.total)}</Text><Text style={styles.payment}>{t(order.paymentStatus)}</Text></View>
               <View style={styles.link}><Text style={styles.linkText}>{t('View order')}</Text><KuroIcon name="chevronRight" color={colors.red} size={15} /></View>
               </Pressable>
-              {order.status === 'Pending' && order.paymentStatus !== 'Paid' && <ActionButton label={t('Cancel order')} secondary loading={cancellingId === String(order.id)} onPress={() => confirmCancellation(String(order.id))} />}
+              {order.status === 'Pending' && <ActionButton label={t('Cancel order')} secondary loading={cancellingId === String(order.id)} onPress={() => confirmCancellation(String(order.id))} />}
             </View>)}
       </>}
     </KeyboardAwareScrollView><CustomerTabs active="/orders" />

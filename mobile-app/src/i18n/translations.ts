@@ -443,7 +443,7 @@ Object.assign(messages.en, {
   'From date': 'From date', 'To date': 'To date', 'Clear filters': 'Clear filters',
   'No orders match these filters': 'No orders match these filters',
   'Cancel order': 'Cancel order', 'Cancel order?': 'Cancel this order?',
-  'Only pending unpaid orders can be cancelled.': 'Only pending, unpaid orders can be cancelled.',
+  'Only pending orders can be cancelled.': 'Only pending orders can be cancelled.',
   'Keep order': 'Keep order', 'Could not cancel this order.': 'Could not cancel this order.',
 });
 Object.assign(messages.id, {
@@ -451,7 +451,7 @@ Object.assign(messages.id, {
   'From date': 'Dari tanggal', 'To date': 'Sampai tanggal', 'Clear filters': 'Hapus filter',
   'No orders match these filters': 'Tidak ada pesanan yang cocok dengan filter ini',
   'Cancel order': 'Batalkan pesanan', 'Cancel order?': 'Batalkan pesanan ini?',
-  'Only pending unpaid orders can be cancelled.': 'Hanya pesanan yang menunggu dan belum dibayar yang dapat dibatalkan.',
+  'Only pending orders can be cancelled.': 'Hanya pesanan yang masih menunggu yang dapat dibatalkan.',
   'Keep order': 'Pertahankan pesanan', 'Could not cancel this order.': 'Pesanan ini tidak dapat dibatalkan.',
 });
 Object.assign(messages.ja, {
@@ -459,7 +459,7 @@ Object.assign(messages.ja, {
   'From date': '開始日', 'To date': '終了日', 'Clear filters': '絞り込みを解除',
   'No orders match these filters': '条件に一致する注文はありません',
   'Cancel order': '注文をキャンセル', 'Cancel order?': 'この注文をキャンセルしますか？',
-  'Only pending unpaid orders can be cancelled.': '保留中かつ未払いの注文のみキャンセルできます。',
+  'Only pending orders can be cancelled.': '保留中の注文のみキャンセルできます。',
   'Keep order': '注文を続ける', 'Could not cancel this order.': 'この注文をキャンセルできませんでした。',
 });
 
