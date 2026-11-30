@@ -28,6 +28,7 @@ export type MenuItem = {
   description: string;
   price: number;
   category: MenuCategory;
+  available?: boolean;
   image?: ImageSourcePropType;
 };
 

@@ -21,7 +21,9 @@ Kuro Neko is a React web app for browsing a Japanese restaurant menu and placing
 - Add dishes to a per-account cart and choose pickup or delivery
 - Submit orders and complete a simulated payment
 - View order history and order status
+- Filter order history by status, pickup/delivery, and date; cancel eligible pending unpaid orders
 - Save favorite dishes and manage profile information and addresses
+- Ask the AI for mood-based dish suggestions and add recommendations directly to the cart (web and mobile)
 - Administrator tools for menu item management and order status updates
 - English, Indonesian, and Japanese interface translations
 
@@ -76,8 +78,7 @@ GitHub Pages hosts the frontend only. The repository Actions variable `VITE_API_
 
 ## Planned work
 
-- Configure `AI_API_KEY` and `AI_MODEL` privately in Fly, deploy the AI recommendations route, and verify a live recommendation
-- Capture real mobile screenshots from Expo Go for the design document and repeat the phone demo after the Expo SDK update
+- Capture real mobile screenshots from Expo Go for the design document and verify the AI chat on a phone
 - Confirm the latest GitHub Pages deployment, final end-to-end flows, and clean Git history
 
 ## Repository notes

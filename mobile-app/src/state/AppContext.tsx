@@ -40,6 +40,7 @@ type AppContextValue = {
   toggleFavorite: (menuItemId: string) => Promise<void>;
   updateProfile: (changes: Partial<AuthUser> & Record<string, unknown>) => Promise<void>;
   placeOrder: (fulfillment: 'Pickup' | 'Delivery', address: string, notes: string) => Promise<CustomerOrder>;
+  cancelOrder: (id: string) => Promise<CustomerOrder>;
   refreshOrders: () => Promise<void>;
   getOrder: (id: string) => Promise<CustomerOrder>;
   payOrder: (id: string, payload: Record<string, string>) => Promise<CustomerOrder>;
@@ -58,6 +59,7 @@ function normalizeMenu(rows: any[]): MenuItem[] {
       description: String(row.description || local?.description || ''),
       price: Number(row.price || local?.price || 0),
       category: row.category || local?.category || 'Side dishes',
+      available: row.available === undefined ? true : Boolean(row.available),
       image: picture ? { uri: picture } : local?.image,
     };
   });
@@ -215,14 +217,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [cart, clearCart, menu, user]);
 
   const getOrder = useCallback((id: string) => api.get<CustomerOrder>(`/api/orders/${encodeURIComponent(id)}`), []);
+  const cancelOrder = useCallback(async (id: string) => {
+    const updated = await api.put<CustomerOrder>(`/api/orders/${encodeURIComponent(id)}/cancel`, {});
+    setOrders((current) => current.map((order) => String(order.id) === String(updated.id) ? updated : order));
+    return updated;
+  }, []);
   const payOrder = useCallback((id: string, payload: Record<string, string>) => api.put<CustomerOrder>(`/api/orders/${encodeURIComponent(id)}/payment`, payload), []);
 
   const value = useMemo<AppContextValue>(() => ({
     ready, user, menu, menuError, cart, orders, ordersError,
     favoriteIds: (user?.favoriteMenuIds || guestFavorites).map(String),
     setSession, signOut, addToCart, setCartQuantity, removeFromCart, clearCart,
-    toggleFavorite, updateProfile, placeOrder, refreshOrders, getOrder, payOrder,
-  }), [ready, user, menu, menuError, cart, orders, ordersError, guestFavorites, setSession, signOut, addToCart, setCartQuantity, removeFromCart, clearCart, toggleFavorite, updateProfile, placeOrder, refreshOrders, getOrder, payOrder]);
+    toggleFavorite, updateProfile, placeOrder, cancelOrder, refreshOrders, getOrder, payOrder,
+  }), [ready, user, menu, menuError, cart, orders, ordersError, guestFavorites, setSession, signOut, addToCart, setCartQuantity, removeFromCart, clearCart, toggleFavorite, updateProfile, placeOrder, cancelOrder, refreshOrders, getOrder, payOrder]);
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

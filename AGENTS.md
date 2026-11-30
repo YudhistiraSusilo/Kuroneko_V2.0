@@ -5,8 +5,8 @@
 > state of the site, and exactly what's left to do next.
 >
 > Last updated: 2026-11-30 — backend is live on Fly.io (`https://kuroneko-api.fly.dev`), Turso is
-> the primary DB, and the three prior missing menu images are now present. AI recommendations have
-> a local implementation; provider settings/deploy verification remain. See Sections 3.2 and 4.
+> the primary DB, and all menu images are present. AI recommendations are deployed and verified on
+> the web; the mobile chat UI is now implemented and typechecked. Phone verification/screenshots remain.
 > Companion doc: `../project-submission-guide.md` (the course submission requirements).
 
 ---
@@ -110,12 +110,15 @@ cd <repo root> && Copy-Item .env.example .env && npm ci && npm run dev   # WSL/b
 - All 21 dishes have real photos; Tuna Nigiri, Yuzu Soda, and Matcha Latte images are mapped in
   `src/data/menuItems.js`.
 
-### 3.4 AI recommendation widget (implementation in progress)
-- Client-only draggable chat widget recommends up to five available dishes; customers can add them
-  straight to the cart. The backend validates provider results against the available menu.
-- The API key stays server-side. Configure Fly secrets `AI_API_KEY` and `AI_MODEL`; `AI_API_URL`
-  is optional for an OpenAI-compatible provider. Without these settings the route returns 503.
-- Remaining: set provider secrets, deploy backend, and verify the feature with a real provider key.
+### 3.4 AI recommendation chat
+- Web and mobile client chat widgets call `POST /api/ai/recommendations`; customers can describe a
+  mood or meal and add suggested available dishes directly to their cart.
+- The backend validates provider results against the live menu. Provider credentials stay in Fly
+  secrets; the route has been deployed and a live recommendation response was verified.
+- The mobile chat supports drag-to-move, animated messages, and EN/ID/JA. Mobile TypeScript typecheck
+  passes; still capture screenshots and verify on Expo Go.
+- Mobile order history now filters by status, fulfillment, and date range; pending unpaid orders can
+  be cancelled from their detail screen using the backend's existing ownership/status checks.
 
 ### 3.5 Deployment (GitHub Pages frontend + Fly.io backend)
 - **Frontend:** `base: '/Kuroneko_V2.0/'` in `vite.config.js`; `dist/` untracked;
@@ -160,15 +163,10 @@ still points at the old/typo URL.
 - Re-deploy after backend / `fly.toml` changes: `fly deploy`. `render.yaml` is kept as an optional
   fallback (Render was abandoned — the card was declined; Fly is free).
 
-### P1 — AI provider configuration and verification
-Set `AI_API_KEY` and `AI_MODEL` as Fly secrets (optional `AI_API_URL` for a compatible provider),
-deploy the route, and test client recommendations and direct add-to-cart. Local syntax/build pass;
-the provider is not configured in `backend/.env`.
-
 ### P1 — Final checklist evidence
 Add real Expo Go phone screenshots (Login, Browse, Dish Detail, Checkout/Order) to Section 7 of
-`Group3_DesignDocument.docx`; repeat the phone demo after the Expo SDK update. Verify latest Pages
-deployment and commit/push the pending project changes.
+`Group3_DesignDocument.docx`; verify the new chat on a phone. Confirm latest Pages deployment and
+commit/push the pending mobile changes.
 
 ### P2 — Course deliverables (map to `../project-submission-guide.md`)
 - **Design Document (.docx/.pdf)** — 8 sections; the code/API/DB here is the source for
@@ -202,8 +200,8 @@ Web exports were verified.
 **3. Expo Go and Git progress.** The app was tested through Expo Go on an Android device. The mobile
 app was committed and pushed to GitHub `main` in commit `fb28a8f`.
 
-**Remaining final work:** configure and deploy the AI provider; capture actual phone screenshots from
-Expo Go; confirm the newest Pages build and final browser/phone flows; commit/push the pending code.
+**Remaining final work:** capture actual phone screenshots from Expo Go; verify the mobile AI chat,
+confirm the newest Pages build and final browser/phone flows; commit/push the pending mobile changes.
 Keep the weekly Design Document updated with the team, IDs, GitHub link, deployment URLs, and evidence.
 
 ---
@@ -212,8 +210,8 @@ Keep the weekly Design Document updated with the team, IDs, GitHub link, deploym
 
 | Member | Role | Suggested next task |
 |---|---|---|
-| **Reynard** | Backend / API / DB | Configure AI provider secrets on Fly, deploy, and verify the AI route |
-| **Yuris** | Frontend↔backend integration | Verify recommendations and direct add-to-cart; confirm latest Pages build |
+| **Reynard** | Backend / API / DB | Support API issues if discovered during mobile AI verification |
+| **Yuris** | Frontend↔backend integration | Verify mobile recommendations and direct add-to-cart |
 | **Sherly** | UI/UX | Review the recommendation widget and capture UI screenshots |
 | **Bunga** | Testing / docs / deploy | Capture Expo Go screens; verify final web/mobile flows and update deliverables |
 
