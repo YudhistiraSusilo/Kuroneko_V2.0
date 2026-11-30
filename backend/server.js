@@ -21,7 +21,7 @@ if (process.env.NODE_ENV === "production" && !process.env.JWT_SECRET) {
 const PAYMENT_WINDOW_MS = 15 * 60 * 1000;
 
 app.use(cors()); // Allow cross-origin requests (needed for the React client)
-app.use(express.json()); // Parse JSON request bodies
+app.use(express.json({ limit: "5mb" })); // Parse JSON request bodies
 
 // ---------- Database setup ----------
 
@@ -506,7 +506,7 @@ app.post("/api/ai/recommendations", requireAuth, requireClient, async (req, res)
   }
 
   const dishes = await prepare(
-    "SELECT id, name, description, category, price FROM menu_items WHERE available = 1 ORDER BY id"
+    "SELECT id, name, description, category, price, available FROM menu_items WHERE available = 1 ORDER BY id"
   ).all();
   if (!dishes.length) return res.json({ message: "No dishes are available right now.", recommendations: [] });
 
