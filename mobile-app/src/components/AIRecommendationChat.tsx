@@ -28,7 +28,7 @@ function BouncyMessage({ children, mine }: { children: React.ReactNode; mine: bo
 }
 
 export function AIRecommendationChat() {
-  const { user, menu, addToCart } = useApp();
+  const { ready, user, menu, addToCart } = useApp();
   const { t } = useLanguage();
   const { width, height } = useWindowDimensions();
   const [open, setOpen] = useState(false);
@@ -38,6 +38,7 @@ export function AIRecommendationChat() {
   const [addedIds, setAddedIds] = useState<string[]>([]);
   const [position, setPosition] = useState({ x: 16, y: Math.max(24, height - 142) });
   const dragStart = useRef(position);
+  const positionRef = useRef(position);
   const didDrag = useRef(false);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const panelWidth = Math.min(370, width - 24);
@@ -45,21 +46,47 @@ export function AIRecommendationChat() {
   const panelLeft = Math.max(12, Math.min(position.x, width - panelWidth - 12));
   const panelTop = Math.max(18, Math.min(position.y - panelHeight - 14, height - panelHeight - 94));
 
+  useEffect(() => {
+    positionRef.current = position;
+  }, [position]);
+
+  useEffect(() => {
+    setPosition((current) => ({
+      x: Math.max(8, Math.min(current.x, width - 64)),
+      y: Math.max(12, Math.min(current.y, height - 76)),
+    }));
+  }, [width, height]);
+
+  const canUseChat = ready && user?.role === 'client';
+
+  useEffect(() => {
+    if (canUseChat) return;
+    setOpen(false);
+    setDraft('');
+    setMessages([]);
+    setAddedIds([]);
+    setSending(false);
+  }, [canUseChat, user?.id]);
+
   const pan = useRef(PanResponder.create({
     onStartShouldSetPanResponder: () => false,
-    onMoveShouldSetPanResponder: (_, gesture) => Math.abs(gesture.dx) + Math.abs(gesture.dy) > 8,
-    onPanResponderGrant: () => { dragStart.current = position; didDrag.current = true; },
-    onPanResponderMove: (_, gesture) => setPosition({
-      x: Math.max(8, Math.min(width - 64, dragStart.current.x + gesture.dx)),
-      y: Math.max(12, Math.min(height - 76, dragStart.current.y + gesture.dy)),
-    }),
+    onMoveShouldSetPanResponderCapture: (_, gesture) => Math.abs(gesture.dx) + Math.abs(gesture.dy) > 8,
+    onPanResponderGrant: () => { dragStart.current = positionRef.current; didDrag.current = true; },
+    onPanResponderMove: (_, gesture) => {
+      const next = {
+        x: Math.max(8, Math.min(width - 64, dragStart.current.x + gesture.dx)),
+        y: Math.max(12, Math.min(height - 76, dragStart.current.y + gesture.dy)),
+      };
+      positionRef.current = next;
+      setPosition(next);
+    },
     onPanResponderRelease: () => { setTimeout(() => { didDrag.current = false; }, 120); },
     onPanResponderTerminate: () => { didDrag.current = false; },
   })).current;
 
   async function send(value = draft) {
     const message = value.trim();
-    if (!message || sending) return;
+    if (!canUseChat || !message || sending) return;
     setMessages((current) => [...current, { id: `${Date.now()}-user`, role: 'user', text: message }]);
     setDraft('');
     setSending(true);
@@ -77,7 +104,7 @@ export function AIRecommendationChat() {
     } finally { setSending(false); }
   }
 
-  if (user?.role !== 'client') return null;
+  if (!canUseChat) return null;
 
   return <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
     {open && <KeyboardAvoidingView
