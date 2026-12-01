@@ -13,31 +13,38 @@ import {
 
 type Props = ScrollViewProps & { children: ReactNode };
 
-export function KeyboardAwareScrollView({ contentContainerStyle, children, onLayout, onContentSizeChange, onFocusCapture, ...props }: Props) {
+export function KeyboardAwareScrollView({ contentContainerStyle, children, onLayout, onContentSizeChange, onFocusCapture, onScroll, ...props }: Props) {
   const scrollRef = useRef<ScrollViewInstance>(null);
   const [extraBottom, setExtraBottom] = useState(0);
   const extraBottomRef = useRef(0);
   const keyboardOpen = useRef(false);
   const viewportHeight = useRef(0);
   const contentHeight = useRef(0);
+  const scrollOffset = useRef(0);
 
   const revealFocusedInput = useCallback(() => {
     const focusedInput = TextInput.State.currentlyFocusedInput();
-    const innerView = scrollRef.current?.getInnerViewNode();
-    if (!keyboardOpen.current || !focusedInput || !innerView) return;
+    const scrollView = scrollRef.current;
+    if (!keyboardOpen.current || !focusedInput || !scrollView) return;
 
-    focusedInput.measureLayout(innerView, (_x, y, _width, height) => {
-      const baseContentHeight = Math.max(0, contentHeight.current - extraBottomRef.current);
-      const maxBaseOffset = Math.max(0, baseContentHeight - viewportHeight.current);
-      const targetOffset = Math.max(0, y + height + 14 - viewportHeight.current);
-      const requiredExtra = Math.max(0, targetOffset - maxBaseOffset);
-      extraBottomRef.current = requiredExtra;
-      setExtraBottom(requiredExtra);
+    // measureLayout's relative target can be a non-native wrapper on current
+    // React Native versions. Window measurements work with both native and web.
+    scrollView.measureInWindow((_scrollX, scrollY) => {
+      focusedInput.measureInWindow((_inputX, inputY, _width, height) => {
+        if (!keyboardOpen.current) return;
+        const inputBottomInViewport = inputY + height - scrollY;
+        const targetOffset = Math.max(0, scrollOffset.current + inputBottomInViewport + 14 - viewportHeight.current);
+        const baseContentHeight = Math.max(0, contentHeight.current - extraBottomRef.current);
+        const maxBaseOffset = Math.max(0, baseContentHeight - viewportHeight.current);
+        const requiredExtra = Math.max(0, targetOffset - maxBaseOffset);
+        extraBottomRef.current = requiredExtra;
+        setExtraBottom(requiredExtra);
 
-      setTimeout(() => {
-        scrollRef.current?.scrollResponderScrollNativeHandleToKeyboard(focusedInput, 14, true);
-      }, 60);
-    }, () => undefined);
+        setTimeout(() => {
+          scrollRef.current?.scrollResponderScrollNativeHandleToKeyboard(focusedInput, 14, true);
+        }, 60);
+      });
+    });
   }, []);
 
   useEffect(() => {
@@ -73,6 +80,11 @@ export function KeyboardAwareScrollView({ contentContainerStyle, children, onLay
     onContentSizeChange?.(width, height);
   }
 
+  function handleScroll(event: Parameters<NonNullable<ScrollViewProps['onScroll']>>[0]) {
+    scrollOffset.current = event.nativeEvent.contentOffset.y;
+    onScroll?.(event);
+  }
+
   function handleFocusCapture(event: Parameters<NonNullable<ScrollViewProps['onFocusCapture']>>[0]) {
     onFocusCapture?.(event);
     if (!keyboardOpen.current) return;
@@ -90,6 +102,7 @@ export function KeyboardAwareScrollView({ contentContainerStyle, children, onLay
         onLayout={handleLayout}
         onContentSizeChange={handleContentSizeChange}
         onFocusCapture={handleFocusCapture}
+        onScroll={handleScroll}
         contentContainerStyle={adjustedContentStyle}
         keyboardShouldPersistTaps={props.keyboardShouldPersistTaps ?? 'handled'}
       >
